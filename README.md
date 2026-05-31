@@ -7,9 +7,21 @@ verdict stamp, a 0–100 conviction score, and a one-liner from the Eye.
 ```
 POST /verdict   { "take": "Solana flips Ethereum before 2027." }
             →   { "verdict": "BASED", "score": 68, "note": "…", "normalized": "…" }
+GET  /stats     → { total, avgScore, breakdown{COPE,MAYBE,BASED,DIAMOND}, mostBased, supabase, updatedAt }
+GET  /recent    → { verdicts: [{ take, verdict, score, createdAt }], updatedAt }   (?limit=1..50, default 20)
 GET  /health    → { ok, supabase, ts }
 GET  /          → service info
 ```
+
+### Dashboard read endpoints (`/stats`, `/recent`)
+
+Power `dashboard.html` and the homepage "Eye Stats" section. Both read the existing
+`verdicts` table — **no new SQL, no schema change**. They are **read-only, not
+rate-limited**, and lightly cached in-memory (~15s) so the dashboard's 20s
+auto-refresh and many viewers don't hammer Supabase. **Privacy:** they select only
+`take`, `verdict`, `score`, `created_at` — `ip_hash` is never queried or exposed.
+With Supabase unconfigured they return zeroed/empty payloads (HTTP 200), so the
+dashboard degrades gracefully.
 
 ## The pipeline
 

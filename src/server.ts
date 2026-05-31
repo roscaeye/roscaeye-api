@@ -4,6 +4,7 @@ import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { env, supabaseEnabled } from "./env";
 import { verdictRoutes } from "./routes/verdict";
+import { statsRoutes } from "./routes/stats";
 
 const app = Fastify({
   // Railway terminates TLS and forwards via a proxy — trust it so req.ip is the
@@ -47,7 +48,12 @@ await app.register(rateLimit, { global: false });
 app.get("/", async () => ({
   service: "rosca-verdict",
   tagline: "the eye in the loop",
-  endpoints: { verdict: "POST /verdict", health: "GET /health" },
+  endpoints: {
+    verdict: "POST /verdict",
+    stats: "GET /stats",
+    recent: "GET /recent",
+    health: "GET /health",
+  },
 }));
 
 app.get("/health", async () => ({
@@ -58,6 +64,7 @@ app.get("/health", async () => ({
 }));
 
 await app.register(verdictRoutes);
+await app.register(statsRoutes);
 
 try {
   await app.listen({ port: env.PORT, host: "0.0.0.0" });
